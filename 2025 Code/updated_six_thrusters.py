@@ -128,7 +128,7 @@ next_send = 0
 
 
 while True:
- for event in pygame.event.get(): # 1. read: what happened since last time
+    for event in pygame.event.get(): # 1. read: what happened since last time
         if event.dict.get("axis") == 0:
             left_x = event.dict.get("value")  #flipped so pushing up is positive
         if event.dict.get("axis") == 1:  # thruster's pitching up and down (left joystick, y-axis)
@@ -168,21 +168,21 @@ while True:
                 last_send_time = current_time
                 writeToSerial(str(int(0)) + "z")
 
-    if time.time() < next_send:               #2. sent less than 0.05 sec ago: go round again
-        continue
-    next_send = time.time() + SEND_EVERY
+        if time.time() < next_send:               #2. sent less than 0.05 sec ago: go round again
+            continue
+        next_send = time.time() + SEND_EVERY
 
         ##################################################################################################################
         ##################################################################################################################
-    if max_joy (left_y):  #tilt
+        if max_joy (left_y):  #tilt
             send_if_changed("a", cw_a, -left_y)
             send_if_changed("b", cw_b, -left_y)
-            send_if_changed("c", cw_c, )
+            send_if_changed("c", cw_c, 0)
             send_if_changed("d", cw_d, 0)
             send_if_changed("e", cw_e, left_y)
             send_if_changed("f", cw_f, left_y)
         ###########################################################################################################
-    elif max_joy (right_y):   #rise/sink
+        elif max_joy (right_y):   #rise/sink
             send_if_changed("a", cw_a, right_y)
             send_if_changed ("b", cw_b, right_y)
             send_if_changed("c", cw_c, 0)
@@ -190,7 +190,7 @@ while True:
             send_if_changed("e", cw_e, right_y)
             send_if_changed("f", cw_f, right_y)
         ###########################################################################################################
-    elif max_joy (left_x):  #turn
+        elif max_joy (left_x):  #turn
             send_if_changed("a", cw_a, 0)
             send_if_changed("b", cw_b, 0)
             send_if_changed("c", cw_c, left_x)
@@ -198,7 +198,7 @@ while True:
             send_if_changed("e", cw_e, 0)
             send_if_changed("f", cw_f, 0)
 
-    elif max_joy (right_x):  # forward + backwards
+        elif max_joy (right_x):  # forward + backwards
             send_if_changed("a", cw_a, 0)
             send_if_changed("b", cw_b, 0)
             send_if_changed("c", cw_c, left_x)
@@ -206,21 +206,27 @@ while True:
             send_if_changed("e", cw_e, 0)
             send_if_changed("f", cw_f, 0)
         #########################################################################################
-    else:
-            if up_thruster_recent_speed != STOP_INT:
-                writeToSerial(STOP + "a")
-                up_thruster_recent_speed = STOP_INT
-                writeToSerial(STOP + "e")
-            if down_thruster_recent_speed != STOP_INT:
-                writeToSerial(STOP + "b")
-                down_thruster_recent_speed = STOP_INT
-                writeToSerial(STOP + "f")
-            if forward_thruster_recent_speed != STOP_INT:
-                writeToSerial(STOP + "c")
-                forward_thruster_recent_speed = STOP_INT
-            if backward_thruster_recent_speed != STOP_INT:
-                writeToSerial(STOP + "d")
-                d_recent_speed = STOP_INT
+        else:
+            send_if_changed("a", cw_a, 0)
+            send_if_changed("b", cw_b, 0)
+            send_if_changed("c", cw_c, 0)
+            send_if_changed("d", cw_d, 0)
+            send_if_changed("e", cw_e, 0)
+            send_if_changed("f", cw_f, 0)
+            # if up_thruster_recent_speed != STOP_INT:
+            #     writeToSerial(STOP + "a")
+            #     up_thruster_recent_speed = STOP_INT
+            #     writeToSerial(STOP + "e")
+            # if down_thruster_recent_speed != STOP_INT:
+            #     writeToSerial(STOP + "b")
+            #     down_thruster_recent_speed = STOP_INT
+            #     writeToSerial(STOP + "f")
+            # if forward_thruster_recent_speed != STOP_INT:
+            #     writeToSerial(STOP + "c")
+            #     forward_thruster_recent_speed = STOP_INT
+            # if backward_thruster_recent_speed != STOP_INT:
+            #     writeToSerial(STOP + "d")
+            #     d_recent_speed = STOP_INT
 
 
 incoming = readIncomingMessages()
