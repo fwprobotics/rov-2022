@@ -13,7 +13,12 @@ Arduino and a physics model, shown in 3D.
 venv/bin/python -m unittest discover -s tests     # all the tests
 ```
 
-## Setup on a Mac
+## Quick start on a Mac
+Double-click **`Start ROV Simulator.command`** in Finder. It starts the simulator on `../updated_six_thrusters.py` with
+the Lab beside it, and the first time it sets up Python for you (about a minute, needs the internet). If macOS offers
+to install the Command Line Tools, install them and double-click again. Closing the simulator window closes both.
+
+## Setup on a Mac (by hand)
 The Python that comes with macOS (`/usr/bin/python3`, 3.9) works. Once, in this folder:
 ```
 python3 -m venv venv
