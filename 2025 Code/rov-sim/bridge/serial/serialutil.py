@@ -1,0 +1,2 @@
+class SerialTimeoutException(Exception):
+    pass

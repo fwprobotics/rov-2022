@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.pyc
+input.log
+layout.json
+.DS_Store
+leaderboard.json
