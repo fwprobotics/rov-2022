@@ -128,34 +128,21 @@ next_send = 0
 
 
 while True:
-    for event in pygame.event.get(): # 1. read: what happened since last time
+ for event in pygame.event.get(): # 1. read: what happened since last time
         if event.dict.get("axis") == 0:
-            left_x = event.dict.get("value")
+            left_x = event.dict.get("value")  #flipped so pushing up is positive
+        if event.dict.get("axis") == 1:  # thruster's pitching up and down (left joystick, y-axis)
+            left_y = event.dict.get("value")
+        if event.dict.get("axis") == 2 :  # thruster's going forward to backward (right joystick, x-axis)
+            right_x = event.dict.get("value")
         if event.dict.get("axis") == 3:
-            right_y = -event.dict.get("value") #flipped so pushing up is positive
-            ...                                #the other stick, buttons and claw
-
-    if time.time() < next_send:               #2. sent less than 0.05 sec ago: go round again
-        continue
-    next_send = time.time() + SEND_EVERY
-    if  max_joy(right_x):                    #3. decide and send, at most 20 times a second
-        continue
-    elif max_joy(right_y):
-        ...
-    else:
-        # print(event.dict)
-
-        if counter % 50 == 0:
-            if event.dict.get("axis") == 3 or event.dict.get("axis") == 2:
-                # if abs(event.dict.get("value")) > 0.1:
-                #    print(event.dict)
-                pass
-        counter = counter + 1
+            right_y = -event.dict.get("value")  #flipped so pushing up is positive
 
         if event.dict.get("joy") == 0:  # full stop button
             SEND_EVERY = 0.05
             last_send_time = 0
             if event.dict.get("button") == 0:
+            #     writeToSerial(str(int(0)) + "y")
                 up_thruster_recent_speed = 1500
                 down_thruster_recent_speed = 1500
                 forward_thruster_recent_speed = 1500
@@ -173,7 +160,6 @@ while True:
             current_time = time.time()
             if current_time > last_send_time + SEND_EVERY:
                 last_send_time = current_time
-                writeToSerial(str(int(0)) + "y")
         if event.dict.get("axis") == 5:  # gripper close
             degrees = translate(event.dict.get("value"), -1, 1, 0, 180)
             print(degrees)
@@ -181,151 +167,46 @@ while True:
             if current_time > last_send_time + SEND_EVERY:
                 last_send_time = current_time
                 writeToSerial(str(int(0)) + "z")
+
+    if time.time() < next_send:               #2. sent less than 0.05 sec ago: go round again
+        continue
+    next_send = time.time() + SEND_EVERY
+
         ##################################################################################################################
-        if (
-            event.dict.get("axis") == 2
-        ):  # thruster's going forward to backward (right joystick, x-axis)
-            right_x = event.dict.get("value")
-            if int(right_x) != x_last_speed:
-                x_last_speed = right_x
-
-        if (
-            event.dict.get("axis") == 3
-        ):  # thruster's going up and down (right joystick, y-axis)
-            right_y = event.dict.get("value")
-            if int(right_y) != y_last_speed:
-                y_last_speed = right_y
-
-        if (
-            event.dict.get("axis") == 0
-        ):  # thruster's yawing left and right (left joystick, x-axis)
-            left_x = event.dict.get("value")
-            if int(left_x) != s_last_speed:
-                s_last_speed = left_x
-
-        if (
-            event.dict.get("axis") == 1
-        ):  # thruster's pitching up and down (left joystick, y-axis)
-            left_y = event.dict.get("value")
-            if int(left_y) != p_last_speed:
-                p_last_speed = left_y
         ##################################################################################################################
-        if (
-            abs(right_x) > abs(right_y)
-            and abs(right_x) > abs(left_y)
-            and abs(right_x) > abs(left_x)
-        ):  # if x > y (forward & backward)
-            speed_forward = myround(
-                translate(right_x, -1, 1, speed_fb_min, speed_fb_max)
-            )  # forward
-            speed_backward = myround(
-                translate(right_x, -1, 1, speed_fb_max, speed_fb_min)
-            )  # backward
-            if int(speed_forward) != forward_thruster_recent_speed:
-                current_time = time.time()
-                if current_time > last_send_time + SEND_EVERY:
-                    last_send_time = current_time
-                    writeToSerial(
-                        str(int(speed_forward)) + "c"
-                    )  # c is forward thruster
-                    writeToSerial(
-                        str(int(speed_backward)) + "d"
-                    )  # d is backward thruster (but it needs to run with c)
-                    forward_thruster_recent_speed = speed_forward
-                    backward_thruster_recent_speed = speed_backward
-
-            # was previously [1400, 1500]
-            # speed_backward = myround(translate(right_x, 1,-1,speed_fb_max,speed_fb_min)) #backward
-            if int(speed_backward) != backward_thruster_recent_speed:
-                current_time = time.time()
-                if current_time > last_send_time + SEND_EVERY:
-                    last_send_time = current_time
-                    writeToSerial(
-                        str(int(speed_forward)) + "d"
-                    )  # d is backward thruster
-                    writeToSerial(
-                        str(int(speed_backward)) + "c"
-                    )  # c is forward thruster (but it needs to run with d)
-                    backward_thruster_recent_speed = speed_forward
-                    forward_thruster_recent_speed = speed_backward
-
-            speed_down = myround(
-                translate(abs(right_x), 0, 1, STOP_INT, speed_fb_u_min)
-            )  # between 1500 and 1600
-            if int(speed_down) != down_thruster_recent_speed:
-                current_time = time.time()
-                if current_time > last_send_time + SEND_EVERY:
-                    last_send_time = current_time
-                    writeToSerial(str(int(speed_down)) + "b")
-                    down_thruster_recent_speed = speed_down
-                    writeToSerial(str(int(speed_down)) + "f")
-
-            speed_up = myround(
-                translate(abs(right_x), 0, 1, STOP_INT, speed_fb_u_min)
-            )  # between 1500 and 1400
-            if int(speed_up) != up_thruster_recent_speed:
-
-                current_time = time.time()
-                if current_time > last_send_time + SEND_EVERY:
-                    last_send_time = current_time
-                    writeToSerial(str(int(speed_up)) + "a")
-                    up_thruster_recent_speed = speed_up
-                    writeToSerial(str(int(speed_up)) + "e")
-
-
-
-
-            print(
-                str(speed_backward)
-                + "d    "
-                + str(speed_forward)
-                + "c   "
-                + str(speed_down)
-                + "b  "
-                + str(speed_up)
-                + "a  "
-                + str(speed_down)
-                + "e  "
-                + str(speed_up)
-                + "f  "
-            )
+    if max_joy (left_y):  #tilt
+            send_if_changed("a", cw_a, -left_y)
+            send_if_changed("b", cw_b, -left_y)
+            send_if_changed("c", cw_c, )
+            send_if_changed("d", cw_d, 0)
+            send_if_changed("e", cw_e, left_y)
+            send_if_changed("f", cw_f, left_y)
         ###########################################################################################################
-        elif max_joy (right_y):   #rise/sink
+    elif max_joy (right_y):   #rise/sink
             send_if_changed("a", cw_a, right_y)
             send_if_changed ("b", cw_b, right_y)
             send_if_changed("c", cw_c, 0)
             send_if_changed("d", cw_d, 0)
             send_if_changed("e", cw_e, right_y)
             send_if_changed("f", cw_f, right_y)
-
-            backward_thruster_recent_speed = STOP_INT
-
-
-
-
-
-            print(
-                str(speed_up_1)
-                + "a  "
-                + str(speed_down_1)
-                + "b   "
-                + str(speed_up_1)
-                + "e  "
-                + str(speed_down_1)
-                + "f   "
-                + "1500c   "
-                + "1500d   "
-            )
         ###########################################################################################################
-        elif max_joy (left_x):  #turn
+    elif max_joy (left_x):  #turn
             send_if_changed("a", cw_a, 0)
             send_if_changed("b", cw_b, 0)
             send_if_changed("c", cw_c, left_x)
             send_if_changed("d", cw_d, -left_x)
             send_if_changed("e", cw_e, 0)
             send_if_changed("f", cw_f, 0)
+
+    elif max_joy (right_x):  # forward + backwards
+            send_if_changed("a", cw_a, 0)
+            send_if_changed("b", cw_b, 0)
+            send_if_changed("c", cw_c, left_x)
+            send_if_changed("d", cw_d, left_x)
+            send_if_changed("e", cw_e, 0)
+            send_if_changed("f", cw_f, 0)
         #########################################################################################
-        else:
+    else:
             if up_thruster_recent_speed != STOP_INT:
                 writeToSerial(STOP + "a")
                 up_thruster_recent_speed = STOP_INT
@@ -354,5 +235,7 @@ pygame.time.wait(15)
 out = ser.readline()
 if out:
     print(out.decode(), end="")
+# Write your code here :-)
+# Write your code here :-)
 # Write your code here :-)
 # Write your code here :-)
