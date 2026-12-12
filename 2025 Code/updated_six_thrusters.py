@@ -35,10 +35,10 @@ p_last_speed = 0
 left_y = 0
 left_x = 0
 cw_a = True
-cw_b = True
-cw_c = True
+cw_b = False
+cw_c = False
 cw_d = True
-cw_e = True
+cw_e = False
 cw_f = True
 last_sent = {
   "a": 1500,
@@ -184,7 +184,7 @@ while True:
         ###########################################################################################################
         elif max_joy (right_y):   #rise/sink
             send_if_changed("a", cw_a, right_y)
-            send_if_changed ("b", cw_b, right_y)
+            send_if_changed("b", cw_b, right_y)
             send_if_changed("c", cw_c, 0)
             send_if_changed("d", cw_d, 0)
             send_if_changed("e", cw_e, right_y)
@@ -244,4 +244,4 @@ if out:
 # Write your code here :-)
 # Write your code here :-)
 # Write your code here :-)
-# Write your code here :-)
+# Write your code here :-)# Write your code here :-)
