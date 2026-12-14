@@ -160,6 +160,7 @@ while True:
             current_time = time.time()
             if current_time > last_send_time + SEND_EVERY:
                 last_send_time = current_time
+                writeToSerial(str(int(degrees)) + "y")
         if event.dict.get("axis") == 5:  # gripper close
             degrees = translate(event.dict.get("value"), -1, 1, 0, 180)
             print(degrees)
