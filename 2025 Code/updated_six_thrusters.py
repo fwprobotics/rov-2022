@@ -193,16 +193,16 @@ while True:
         elif max_joy (left_x):  #turn
             send_if_changed("a", cw_a, 0)
             send_if_changed("b", cw_b, 0)
-            send_if_changed("c", cw_c, left_x)
-            send_if_changed("d", cw_d, -left_x)
+            send_if_changed("c", cw_c, -left_x)
+            send_if_changed("d", cw_d, left_x)
             send_if_changed("e", cw_e, 0)
             send_if_changed("f", cw_f, 0)
 
         elif max_joy (right_x):  # forward + backwards
             send_if_changed("a", cw_a, 0)
             send_if_changed("b", cw_b, 0)
-            send_if_changed("c", cw_c, left_x)
-            send_if_changed("d", cw_d, left_x)
+            send_if_changed("c", cw_c, right_x)
+            send_if_changed("d", cw_d, right_x)
             send_if_changed("e", cw_e, 0)
             send_if_changed("f", cw_f, 0)
         #########################################################################################
